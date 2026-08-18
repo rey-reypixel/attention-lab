@@ -165,6 +165,7 @@ export function CopilotChat() {
               fontSize: '0.9rem',
               fontWeight: 'bold',
               textAlign: 'center',
+              animation: 'bounce 0.6s ease-in-out',
               boxShadow: '0 4px 20px rgba(158, 206, 106, 0.4)',
               border: '2px solid #9ece6a',
             }}
