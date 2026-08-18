@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+
 import type { Matrix } from '../../types/transformer';
 
 interface Props {
@@ -10,6 +12,14 @@ interface Props {
   colLabels?: string[];
 }
 
+const labelStyle: CSSProperties = {
+  color: '#7aa2f7',
+  fontSize: '0.75rem',
+  fontWeight: 'bold',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+};
+
 export function MatrixVisualizer({
   title,
   data,
@@ -18,7 +28,7 @@ export function MatrixVisualizer({
   colLabels,
 }: Props) {
   return (
-    <div
+    <figure
       style={{
         margin: '10px',
         padding: '15px',
@@ -30,100 +40,83 @@ export function MatrixVisualizer({
         boxShadow: '0 8px 32px rgba(0, 0, 0, 0.2)',
       }}
     >
-      <h3
-        style={{
-          margin: '0 0 15px 0',
-          fontSize: '0.9rem',
-          color: '#a9b1d6',
-          textTransform: 'uppercase',
-          letterSpacing: '1px',
-        }}
-      >
-        {title}
-      </h3>
+      <figcaption>
+        <h3
+          style={{
+            margin: '0 0 15px 0',
+            fontSize: '0.9rem',
+            color: '#a9b1d6',
+            textTransform: 'uppercase',
+            letterSpacing: '1px',
+          }}
+        >
+          {title}
+        </h3>
+      </figcaption>
 
-      <div style={{ display: 'flex', flexDirection: 'column' }}>
+      <table
+        aria-label={title}
+        style={{ borderCollapse: 'separate', borderSpacing: '4px', margin: '-4px' }}
+      >
         {colLabels && (
-          <div
-            style={{
-              display: 'flex',
-              marginLeft: rowLabels ? '60px' : '0',
-              marginBottom: '8px',
-              gap: '4px',
-            }}
-          >
-            {colLabels.map((label, i) => (
-              <div
-                key={`col-${i}`}
-                style={{
-                  width: '50px',
-                  textAlign: 'center',
-                  color: '#7aa2f7',
-                  fontSize: '0.75rem',
-                  fontWeight: 'bold',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
-              >
-                {label}
-              </div>
-            ))}
-          </div>
+          <thead>
+            <tr>
+              {rowLabels && <td style={{ width: '55px' }} />}
+              {colLabels.map((label, i) => (
+                <th
+                  key={`col-${i}`}
+                  scope="col"
+                  style={{ ...labelStyle, width: '50px', textAlign: 'center' }}
+                >
+                  {label}
+                </th>
+              ))}
+            </tr>
+          </thead>
         )}
 
-        {data.map((row, rowIndex) => (
-          <div
-            key={`row-${rowIndex}`}
-            style={{ display: 'flex', gap: '4px', marginBottom: '4px', alignItems: 'center' }}
-          >
-            {rowLabels && (
-              <div
-                style={{
-                  width: '55px',
-                  textAlign: 'right',
-                  paddingRight: '5px',
-                  color: '#7aa2f7',
-                  fontSize: '0.75rem',
-                  fontWeight: 'bold',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
-              >
-                {rowLabels[rowIndex]}
-              </div>
-            )}
-
-            {row.map((val, colIndex) => {
-              const baseBg = 'rgba(0, 0, 0, 0.3)';
-              const heatBg = `rgba(10, 255, 150, ${Math.max(val, 0.05)})`;
-              const textColor = isHeatmap && val > 0.5 ? '#000000' : '#c0caf5';
-
-              return (
-                <div
-                  key={`cell-${rowIndex}-${colIndex}`}
-                  className="matrix-data"
-                  style={{
-                    width: '50px',
-                    height: '50px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    backgroundColor: isHeatmap ? heatBg : baseBg,
-                    borderRadius: '6px',
-                    fontSize: '0.85rem',
-                    color: textColor,
-                    transition: 'all 0.3s ease',
-                    border: '1px solid rgba(255, 255, 255, 0.05)',
-                  }}
-                  title={`Value: ${val}`}
+        <tbody>
+          {data.map((row, rowIndex) => (
+            <tr key={`row-${rowIndex}`}>
+              {rowLabels && (
+                <th
+                  scope="row"
+                  style={{ ...labelStyle, width: '55px', textAlign: 'right', paddingRight: '5px' }}
                 >
-                  {val.toFixed(2)}
-                </div>
-              );
-            })}
-          </div>
-        ))}
-      </div>
-    </div>
+                  {rowLabels[rowIndex]}
+                </th>
+              )}
+
+              {row.map((val, colIndex) => {
+                const baseBg = 'rgba(0, 0, 0, 0.3)';
+                const heatBg = `rgba(10, 255, 150, ${Math.max(val, 0.05)})`;
+                const textColor = isHeatmap && val > 0.5 ? '#000000' : '#c0caf5';
+
+                return (
+                  <td
+                    key={`cell-${rowIndex}-${colIndex}`}
+                    className="matrix-data"
+                    style={{
+                      width: '50px',
+                      height: '50px',
+                      textAlign: 'center',
+                      backgroundColor: isHeatmap ? heatBg : baseBg,
+                      borderRadius: '6px',
+                      fontSize: '0.85rem',
+                      color: textColor,
+                      transition: 'all 0.3s ease',
+                      border: '1px solid rgba(255, 255, 255, 0.05)',
+                    }}
+                    title={`Value: ${val}`}
+                  >
+                    {val.toFixed(2)}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </figure>
   );
 }

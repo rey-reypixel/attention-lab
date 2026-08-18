@@ -46,3 +46,36 @@ describe('MatrixVisualizer', () => {
     expect(screen.queryByTitle(/^Value:/)).not.toBeInTheDocument();
   });
 });
+
+describe('MatrixVisualizer semantics', () => {
+  const matrix = [
+    [0.1, 0.9],
+    [0.5, 0.4],
+  ];
+
+  it('exposes the grid as a table named after its title', () => {
+    render(<MatrixVisualizer title="Attention Weights" data={matrix} />);
+
+    expect(screen.getByRole('table', { name: 'Attention Weights' })).toBeInTheDocument();
+  });
+
+  it('marks column labels as column headers', () => {
+    render(<MatrixVisualizer title="Scores" data={matrix} colLabels={['the', 'cat']} />);
+
+    const headers = screen.getAllByRole('columnheader');
+    expect(headers.map((h) => h.textContent)).toEqual(['the', 'cat']);
+  });
+
+  it('marks row labels as row headers', () => {
+    render(<MatrixVisualizer title="Scores" data={matrix} rowLabels={['the', 'cat']} />);
+
+    const headers = screen.getAllByRole('rowheader');
+    expect(headers.map((h) => h.textContent)).toEqual(['the', 'cat']);
+  });
+
+  it('renders one row per matrix row', () => {
+    render(<MatrixVisualizer title="Scores" data={matrix} />);
+
+    expect(screen.getAllByRole('row')).toHaveLength(2);
+  });
+});
