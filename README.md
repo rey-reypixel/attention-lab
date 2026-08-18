@@ -24,3 +24,13 @@ npm run dev
 | `npm run build` | Type-check and build for production |
 | `npm run preview` | Preview the production build |
 | `npm run typecheck` | Type-check without emitting |
+
+## Testing
+
+```bash
+npm test
+```
+
+The suite runs under Vitest with Testing Library in a jsdom environment. It is
+fully self-contained: the API layer is mocked at the `apiClient` seam, so no
+Python engine, network access, or local fixture files are required.
