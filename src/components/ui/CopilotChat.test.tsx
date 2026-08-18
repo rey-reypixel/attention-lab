@@ -115,3 +115,43 @@ describe('CopilotChat', () => {
     expect(await screen.findByText(/think about it/i)).toBeInTheDocument();
   });
 });
+
+describe('CopilotChat announcements', () => {
+  beforeEach(() => {
+    mockedAsk.mockReset();
+    mockedAsk.mockResolvedValue({ message: 'What does the denominator sum to?' });
+    useModelStore.setState({ heads: null, activeHeadIndex: 0 });
+  });
+
+  it('exposes the transcript as a polite live region', () => {
+    render(<CopilotChat />);
+
+    expect(screen.getByRole('log', { name: /copilot conversation/i })).toBeInTheDocument();
+  });
+
+  it('labels the question field', () => {
+    render(<CopilotChat />);
+
+    expect(screen.getByLabelText(/ask the copilot a question/i)).toBeInTheDocument();
+  });
+
+  it('marks the transcript busy while a reply is pending', async () => {
+    const user = userEvent.setup();
+    let release: (value: { message: string }) => void = () => {};
+    mockedAsk.mockReturnValue(
+      new Promise<{ message: string }>((resolve) => {
+        release = resolve;
+      })
+    );
+    render(<CopilotChat />);
+
+    await ask(user, 'Why?');
+
+    const log = screen.getByRole('log', { name: /copilot conversation/i });
+    await waitFor(() => expect(log).toHaveAttribute('aria-busy', 'true'));
+    expect(screen.getByRole('status')).toHaveTextContent(/analyzing tensors/i);
+
+    release({ message: 'Because it normalises.' });
+    await waitFor(() => expect(log).toHaveAttribute('aria-busy', 'false'));
+  });
+});

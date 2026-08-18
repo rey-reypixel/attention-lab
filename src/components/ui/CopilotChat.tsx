@@ -98,6 +98,10 @@ export function CopilotChat() {
 
       <div
         ref={scrollRef}
+        role="log"
+        aria-label="Copilot conversation"
+        aria-live="polite"
+        aria-busy={isTyping}
         style={{
           flex: 1,
           overflowY: 'auto',
@@ -143,6 +147,7 @@ export function CopilotChat() {
 
         {isTyping && (
           <div
+            role="status"
             style={{
               alignSelf: 'flex-start',
               color: '#565f89',
@@ -156,6 +161,7 @@ export function CopilotChat() {
 
         {showCelebration && (
           <div
+            role="status"
             style={{
               alignSelf: 'center',
               backgroundColor: '#9ece6a',
@@ -185,6 +191,7 @@ export function CopilotChat() {
       >
         <input
           type="text"
+          aria-label="Ask the copilot a question"
           placeholder="e.g. Why is the Softmax output a fraction?"
           value={input}
           onChange={(e) => setInput(e.target.value)}
