@@ -45,3 +45,15 @@ npm test
 The suite runs under Vitest with Testing Library in a jsdom environment. It is
 fully self-contained: the API layer is mocked at the `apiClient` seam, so no
 Python engine, network access, or local fixture files are required.
+
+---
+
+## License
+
+[Business Source License 1.1](LICENSE) — source-available, **not** open source.
+
+Free for non-production use: personal projects, evaluation, research, and teaching.
+**Any production or commercial use requires a paid commercial license.**
+On **2030-08-19** this version converts automatically to Apache License 2.0.
+
+Commercial and production licensing: **mahashreyaa@gmail.com**
