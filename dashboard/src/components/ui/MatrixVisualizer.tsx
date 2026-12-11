@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 
-import type { Matrix } from '../../types/transformer';
+import type { Matrix } from '../../types/matrix';
 
 interface Props {
   title: string;

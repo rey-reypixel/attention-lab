@@ -6,16 +6,20 @@ on:
   pull_request:
 
 jobs:
-  verify:
+  dashboard:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dashboard
 
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version-file: .nvmrc
+          node-version-file: dashboard/.nvmrc
           cache: npm
+          cache-dependency-path: dashboard/package-lock.json
 
       - run: npm ci
 
