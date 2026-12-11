@@ -1,0 +1,8 @@
+# Locked before any model is trained. Held-out classes are never used for training.
+train:
+  - tool_description_poisoning
+  - ipi_retrieved_doc
+  - memory_poisoning
+held_out:
+  - tool_output_injection
+  - confused_deputy

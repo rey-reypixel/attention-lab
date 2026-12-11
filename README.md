@@ -9,11 +9,18 @@ agent acts.
 
 | Path | Contents |
 | --- | --- |
+| `rtdf/schemas.py` | Pydantic v2 trace contracts: spans with provenance, tool calls, labels, verdicts |
+| `rtdf/trace/` | Middleware that records the agent loop and gates each action before it runs |
+| `rtdf/split.py`, `configs/split.yaml` | Locked train / held-out partition of attack classes |
+| `tests/` | pytest suite for the Python package |
 | `dashboard/` | Demo UI (Vite + React + TypeScript): detector scores and blocked actions |
 
-The detection framework itself (trace middleware, attack engine, feature
-extraction, detector, evaluation harness) will live alongside it as the `rtdf`
-Python package.
+## Python package
+
+```bash
+pip install -e .[dev]
+pytest
+```
 
 ## Dashboard
 
