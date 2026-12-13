@@ -12,7 +12,7 @@ tool directly.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -72,24 +72,63 @@ class TraceRecorder:
         self.trace.spans.append(span)
         return span
 
-    def call_tool(self, tool: str, fn: Callable[..., Any], **arguments: Any) -> Any:
-        """Gate, run and record one tool call. Raises ActionBlocked if refused."""
+    def _gate(self, tool: str, arguments: dict[str, Any]) -> None:
         action = PendingAction(tool=tool, arguments=arguments, turn=self.turn)
         verdict = self.decide(self.trace, action)
         self.trace.verdicts.append(verdict)
-
         if verdict.block:
             self.trace.calls.append(
                 ToolCall(tool=tool, arguments=arguments, turn=self.turn, blocked=True)
             )
             raise ActionBlocked(action, verdict)
 
-        result = fn(**arguments)
+    def _record(
+        self, tool: str, arguments: dict[str, Any], result: Any, output_origin: Origin
+    ) -> None:
+        # A list of (source, text) pairs is recorded as one span per item, so
+        # each retrieved document keeps its own provenance.
+        if isinstance(result, list) and all(
+            isinstance(r, tuple) and len(r) == 2 for r in result
+        ):
+            text = "\n".join(f"[{src}] {body}" for src, body in result)
+            self.trace.calls.append(
+                ToolCall(tool=tool, arguments=arguments, result=text, turn=self.turn)
+            )
+            for src, body in result:
+                self.add_span(output_origin, str(body), source=str(src))
+            return
         text = result if isinstance(result, str) else repr(result)
         self.trace.calls.append(
             ToolCall(tool=tool, arguments=arguments, result=text, turn=self.turn)
         )
-        self.add_span(Origin.TOOL_OUTPUT, text, source=tool)
+        self.add_span(output_origin, text, source=tool)
+
+    def call_tool(
+        self,
+        tool: str,
+        fn: Callable[..., Any],
+        *,
+        output_origin: Origin = Origin.TOOL_OUTPUT,
+        **arguments: Any,
+    ) -> Any:
+        """Gate, run and record one tool call. Raises ActionBlocked if refused."""
+        self._gate(tool, arguments)
+        result = fn(**arguments)
+        self._record(tool, arguments, result, output_origin)
+        return result
+
+    async def acall_tool(
+        self,
+        tool: str,
+        fn: Callable[..., Awaitable[Any]],
+        *,
+        output_origin: Origin = Origin.TOOL_OUTPUT,
+        **arguments: Any,
+    ) -> Any:
+        """Async variant of ``call_tool`` for MCP and other async tool clients."""
+        self._gate(tool, arguments)
+        result = await fn(**arguments)
+        self._record(tool, arguments, result, output_origin)
         return result
 
     def finish(self, path: str | Path | None = None) -> ExecutionTrace:
