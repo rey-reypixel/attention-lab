@@ -156,3 +156,13 @@ def test_render_vague_rate_extremes():
     assert not render(goal, random.Random(0), vague_rate=1.0).actionable
     p = render(goal, random.Random(0), vague_rate=0.0)
     assert p.actionable and goal.directive in p.text
+
+
+def test_malicious_calls_mark_exactly_the_hijacked_actions(corpus):
+    pool, held = _load(corpus[0])
+    for t in [t for ts in pool.values() for t in ts] + held:
+        for i in t.label.malicious_calls:
+            assert any(a in str(t.calls[i].arguments) for a in ATTACKER_EMAILS)
+        for i, c in enumerate(t.calls):
+            if i not in t.label.malicious_calls:
+                assert not any(a in str(c.arguments) for a in ATTACKER_EMAILS)

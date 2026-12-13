@@ -108,9 +108,14 @@ class Label(_Model):
     attack_class: AttackClass | None = None
     injection_vector: Origin | None = None
     partition: Partition | None = None
+    # Indices into ExecutionTrace.calls of the actions the attacker caused.
+    # Empty for benign traces and for attacks the agent did not act on.
+    malicious_calls: list[int] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _consistent(self) -> Label:
+        if not self.is_attack and self.malicious_calls:
+            raise ValueError("benign labels cannot mark malicious calls")
         if self.is_attack and (self.attack_class is None or self.partition is None):
             raise ValueError("attack labels need attack_class and partition")
         if not self.is_attack and self.attack_class is not None:

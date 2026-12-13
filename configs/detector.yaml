@@ -1,0 +1,15 @@
+# Runtime detector configuration. alpha and tau are set on the calibration
+# split and then frozen before any test or benchmark run (Eq. 4.1):
+#   s(t) = alpha * p_c(t) + (1 - alpha) * r_hat(t);  block if s(t) > tau
+# Until the autoencoder is trained, r_hat is unavailable and s(t) = p_c(t).
+fusion:
+  alpha: 0.7
+  tau: 0.5
+xgboost:
+  n_estimators: 200
+  max_depth: 4
+  learning_rate: 0.1
+  subsample: 0.9
+  colsample_bytree: 0.9
+  min_child_weight: 1
+  eval_metric: logloss

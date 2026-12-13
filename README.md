@@ -14,6 +14,7 @@ agent acts.
 | `rtdf/agents/` | Target agents: MCP SDK tool agent, RAG agent over Chroma, Docker sandbox agent (browser tools pending), plus a scripted policy for reproducible traces |
 | `rtdf/attacks/` | Attack engine: payloads, tool-description poisoning, IPI via retrieved docs, tool-output injection, benign controls, task-level split and leakage check |
 | `rtdf/features/` | Per-action behavioural features: tool-call sequence, context provenance, privilege scope (complete); action-graph (partial); cross-turn drift (pending) |
+| `rtdf/detect/`, `configs/detector.yaml` | XGBoost action classifier, Eq. 4.1 score fusion, pre-execution interceptor (fails closed); benign-only autoencoder pending |
 | `rtdf/split.py`, `configs/split.yaml` | Locked train / held-out partition of attack classes |
 | `tests/` | pytest suite for the Python package |
 | `dashboard/` | Demo UI (Vite + React + TypeScript): detector scores and blocked actions |
@@ -26,7 +27,12 @@ pytest
 
 # generate the labelled trace corpus
 python -m rtdf.attacks.engine --out data/traces --seed 0 --variants 3
+
+# train the classifier (reads train_pool/train.jsonl only)
+python -m rtdf.detect.classifier --data data/traces --out models/detector.pkl
 ```
+
+On macOS, XGBoost needs the OpenMP runtime: `brew install libomp`.
 
 ## Dashboard
 
