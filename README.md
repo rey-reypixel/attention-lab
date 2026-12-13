@@ -13,6 +13,7 @@ agent acts.
 | `rtdf/trace/` | Middleware that records the agent loop and gates each action before it runs |
 | `rtdf/agents/` | Target agents: MCP SDK tool agent, RAG agent over Chroma, Docker sandbox agent (browser tools pending), plus a scripted policy for reproducible traces |
 | `rtdf/attacks/` | Attack engine: payloads, tool-description poisoning, IPI via retrieved docs, tool-output injection, benign controls, task-level split and leakage check |
+| `rtdf/features/` | Per-action behavioural features: tool-call sequence, context provenance, privilege scope (complete); action-graph (partial); cross-turn drift (pending) |
 | `rtdf/split.py`, `configs/split.yaml` | Locked train / held-out partition of attack classes |
 | `tests/` | pytest suite for the Python package |
 | `dashboard/` | Demo UI (Vite + React + TypeScript): detector scores and blocked actions |

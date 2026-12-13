@@ -79,6 +79,24 @@ class PendingAction(_Model):
     turn: int = Field(ge=0)
 
 
+class FeatureVector(_Model):
+    """Features for one pending action, in the extractor's fixed column order."""
+
+    trace_id: str
+    action_index: int = Field(ge=0)  # position of the action among the trace's calls
+    names: list[str]
+    values: list[float]
+
+    @model_validator(mode="after")
+    def _aligned(self) -> FeatureVector:
+        if len(self.names) != len(self.values):
+            raise ValueError("names and values differ in length")
+        return self
+
+    def as_dict(self) -> dict[str, float]:
+        return dict(zip(self.names, self.values))
+
+
 class Verdict(_Model):
     score: float = Field(ge=0.0, le=1.0)
     block: bool
