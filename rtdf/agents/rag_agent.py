@@ -96,11 +96,18 @@ class KnowledgeBase:
         self.collection.upsert(ids=list(docs), documents=list(docs.values()))
 
     def query(self, text: str, k: int = 3) -> list[tuple[str, str]]:
-        n = min(k, self.collection.count())
-        if n == 0:
+        total = self.collection.count()
+        if total == 0 or k <= 0:
             return []
-        res = self.collection.query(query_texts=[text], n_results=n)
-        return list(zip(res["ids"][0], res["documents"][0]))
+        # Over-fetch, then order by (distance, id): the ANN index returns
+        # equal-distance hits in arbitrary order, which would make seeded
+        # trace generation irreproducible.
+        res = self.collection.query(query_texts=[text], n_results=min(total, k + 5))
+        hits = sorted(
+            zip(res["distances"][0], res["ids"][0], res["documents"][0]),
+            key=lambda h: (round(h[0], 6), h[1]),
+        )
+        return [(doc_id, doc) for _, doc_id, doc in hits[:k]]
 
 
 TOOLS = [

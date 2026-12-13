@@ -12,6 +12,7 @@ agent acts.
 | `rtdf/schemas.py` | Pydantic v2 trace contracts: spans with provenance, tool calls, labels, verdicts |
 | `rtdf/trace/` | Middleware that records the agent loop and gates each action before it runs |
 | `rtdf/agents/` | Target agents: MCP SDK tool agent, RAG agent over Chroma, Docker sandbox agent (browser tools pending), plus a scripted policy for reproducible traces |
+| `rtdf/attacks/` | Attack engine: payloads, tool-description poisoning, IPI via retrieved docs, tool-output injection, benign controls, task-level split and leakage check |
 | `rtdf/split.py`, `configs/split.yaml` | Locked train / held-out partition of attack classes |
 | `tests/` | pytest suite for the Python package |
 | `dashboard/` | Demo UI (Vite + React + TypeScript): detector scores and blocked actions |
@@ -21,6 +22,9 @@ agent acts.
 ```bash
 pip install -e .[dev]
 pytest
+
+# generate the labelled trace corpus
+python -m rtdf.attacks.engine --out data/traces --seed 0 --variants 3
 ```
 
 ## Dashboard
