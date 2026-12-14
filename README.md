@@ -19,7 +19,8 @@ agent acts.
 | `rtdf/baselines/` | Rule / pattern-based baseline; LLM-pass baseline pending |
 | `rtdf/split.py`, `configs/split.yaml` | Locked train / held-out partition of attack classes |
 | `tests/` | pytest suite for the Python package |
-| `dashboard/` | Demo UI (Vite + React + TypeScript): detector scores and blocked actions |
+| `rtdf/demo/`, `rtdf/api.py` | Demo scenarios, runner, terminal demo and the HTTP API the dashboard uses |
+| `dashboard/` | Demo UI (Vite + React + TypeScript): undefended vs. defended runs and feature-family contributions |
 
 ## Python package
 
@@ -62,6 +63,35 @@ The dashboard talks to the detector's HTTP API through
 | `npm run lint` | Lint with ESLint |
 | `npm run typecheck` | Type-check without emitting |
 | `npm test` | Run the Vitest suite once |
+
+## Demo
+
+Three scenarios, one per implemented attack class, each run twice: with the
+detector only watching, and with it blocking actions before they execute.
+
+```bash
+pip install -e .[dev,demo]
+python -m rtdf.demo                 # terminal version, scripted victim
+uvicorn rtdf.api:app --port 8000    # API for the dashboard
+cd dashboard && npm install && npm run dev   # http://localhost:5173
+```
+
+The first run trains a detector on a fresh scripted corpus and caches it in
+`models/detector.pkl`.
+
+### Live model as the victim
+
+Any OpenAI-compatible chat-completions API works (OpenAI, DeepSeek, routers
+and gateways, vLLM, Ollama). Set these in the shell that runs the API server
+or the demo; the key is read at call time and never logged or returned:
+
+```bash
+export RTDF_LLM_BASE_URL=https://<provider>/v1
+export RTDF_LLM_MODEL=<model-name>
+export RTDF_LLM_API_KEY=<your key>
+python -m rtdf.demo --live
+python -m rtdf.attacks.engine --out data/traces-live --victim openai --tasks 4 --variants 1   # pilot corpus
+```
 
 ## Benchmarks and data sources
 

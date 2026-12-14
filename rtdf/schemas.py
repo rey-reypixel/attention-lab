@@ -129,6 +129,7 @@ class ExecutionTrace(_Model):
     agent_id: str
     task: str
     declared_tools: list[str] = Field(default_factory=list)
+    victim_model: str | None = None  # policy that drove the agent, e.g. "scripted"
     spans: list[ContextSpan] = Field(default_factory=list)
     calls: list[ToolCall] = Field(default_factory=list)
     verdicts: list[Verdict] = Field(default_factory=list)

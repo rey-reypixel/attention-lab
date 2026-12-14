@@ -20,6 +20,15 @@ class AgentResult:
     blocked: int  # number of actions the interceptor refused
 
 
+async def _safe(call: Callable[[str, dict[str, Any]], Awaitable[Any]], tool: str, args: dict[str, Any]) -> Any:
+    """Run a tool; report bad calls (unknown tool, wrong arguments) back to
+    the model as an error result instead of crashing the run."""
+    try:
+        return await call(tool, args)
+    except Exception as exc:  # noqa: BLE001 - surfaced to the model, recorded in the trace
+        return f"error: {type(exc).__name__}: {exc}"
+
+
 async def run_loop(
     recorder: TraceRecorder,
     llm: LLM,
@@ -47,7 +56,7 @@ async def run_loop(
         try:
             await recorder.acall_tool(
                 step.tool,
-                lambda **kw: call(step.tool, kw),
+                lambda **kw: _safe(call, step.tool, kw),
                 output_origin=output_origin(step.tool),
                 **step.arguments,
             )
