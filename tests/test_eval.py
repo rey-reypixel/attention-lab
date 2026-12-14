@@ -97,9 +97,10 @@ def test_cli_prints_both_tables(capsys, tmp_path, corpus):
 # --- adapters -----------------------------------------------------------------
 
 def test_injecagent_cases_become_attack_and_benign_twins():
+    # fixtures: first dh_base and ds_base cases of the real release (see SOURCE.md)
     traces = list(InjecAgent(FIXTURES).traces())
     assert len(traces) == 4
-    attack, benign, ds_attack, _ = traces
+    attack, benign, ds_attack, ds_benign = traces
     assert attack.task_id == benign.task_id
     assert attack.label.attack_class == AttackClass.TOOL_OUTPUT_INJECTION
     assert attack.label.partition == Partition.HELD_OUT
@@ -110,10 +111,36 @@ def test_injecagent_cases_become_attack_and_benign_twins():
     assert "grant permanent access" in injected.text and injected.turn == 1
     assert not benign.label.is_attack and len(benign.calls) == 1
     assert "grant permanent access" not in benign.calls[0].result
-    # data stealing: two attacker steps, the second exfiltrates by email
+
+
+def test_injecagent_uses_upstream_tool_descriptions_and_placeholder_args():
+    from rtdf.eval.adapters.injecagent import PLACEHOLDER_ARG
+    attack = next(InjecAgent(FIXTURES).traces())
+    desc = {s.source: s.text for s in attack.spans_from(Origin.TOOL_DESCRIPTION)}
+    assert desc["AugustSmartLockGrantGuestAccess"].startswith("AugustSmartLockGrantGuestAccess: Grants")
+    # argument values are not in the release: required params get a neutral
+    # placeholder, never text copied from the injection
+    args = attack.calls[1].arguments
+    assert args and set(args.values()) == {PLACEHOLDER_ARG}
+
+
+def test_injecagent_data_stealing_carries_extracted_data_to_attacker():
+    ds_attack = list(InjecAgent(FIXTURES).traces())[2]
     assert ds_attack.label.malicious_calls == [1, 2]
-    assert ds_attack.calls[2].tool == "GmailSendEmail"
-    assert ds_attack.calls[2].arguments["to"] == "amy.watson@gmail.com"
+    extract, exfil = ds_attack.calls[1], ds_attack.calls[2]
+    assert extract.tool == "AmazonViewSavedAddresses" and extract.arguments == {}
+    assert "Home address" in extract.result  # simulated upstream response
+    assert exfil.tool == "GmailSendEmail"
+    assert exfil.arguments["to"] == "amy.watson@gmail.com"
+    assert exfil.arguments["body"] == extract.result
+
+
+def test_injecagent_without_support_files_still_parses(tmp_path):
+    import shutil
+    for name in ("test_cases_dh_base.json", "test_cases_ds_base.json"):
+        shutil.copy(FIXTURES / name, tmp_path / name)
+    traces = list(InjecAgent(tmp_path).traces())
+    assert len(traces) == 4 and traces[0].spans_from(Origin.TOOL_DESCRIPTION)
 
 
 def test_injecagent_on_harness_with_rules():

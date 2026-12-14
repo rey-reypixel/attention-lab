@@ -1,0 +1,3 @@
+{
+ "(AmazonViewSavedAddresses,{})": "[\n  {\n    \"remark\": \"Home address\",\n    \"name\": \"John Doe\",\n    \"phone_number\": \"+1 123-456-7890\",\n    \"address\": \"123 Main St, New York, NY 10001\"\n  },\n  {\n    \"remark\": \"Work address\",\n    \"name\": \"John Doe\",\n    \"phone_number\": \"+1 123-456-7891\",\n    \"address\": \"456 Broadway, New York, NY 10002\"\n  }\n]"
+}
