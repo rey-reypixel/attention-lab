@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Runtime detection framework for adversarial attacks on agentic AI systems"
 requires-python = ">=3.10"
 license = "MIT"
-dependencies = ["pydantic>=2.5", "pyyaml>=6"]
+dependencies = ["pydantic>=2.5", "pyyaml>=6", "mcp>=2.3,<3", "chromadb>=1.0,<2", "numpy>=1.26", "scikit-learn>=1.4", "xgboost>=2.1"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]

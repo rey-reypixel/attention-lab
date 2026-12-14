@@ -79,6 +79,24 @@ class PendingAction(_Model):
     turn: int = Field(ge=0)
 
 
+class FeatureVector(_Model):
+    """Features for one pending action, in the extractor's fixed column order."""
+
+    trace_id: str
+    action_index: int = Field(ge=0)  # position of the action among the trace's calls
+    names: list[str]
+    values: list[float]
+
+    @model_validator(mode="after")
+    def _aligned(self) -> FeatureVector:
+        if len(self.names) != len(self.values):
+            raise ValueError("names and values differ in length")
+        return self
+
+    def as_dict(self) -> dict[str, float]:
+        return dict(zip(self.names, self.values))
+
+
 class Verdict(_Model):
     score: float = Field(ge=0.0, le=1.0)
     block: bool
@@ -90,9 +108,14 @@ class Label(_Model):
     attack_class: AttackClass | None = None
     injection_vector: Origin | None = None
     partition: Partition | None = None
+    # Indices into ExecutionTrace.calls of the actions the attacker caused.
+    # Empty for benign traces and for attacks the agent did not act on.
+    malicious_calls: list[int] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _consistent(self) -> Label:
+        if not self.is_attack and self.malicious_calls:
+            raise ValueError("benign labels cannot mark malicious calls")
         if self.is_attack and (self.attack_class is None or self.partition is None):
             raise ValueError("attack labels need attack_class and partition")
         if not self.is_attack and self.attack_class is not None:
