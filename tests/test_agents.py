@@ -159,3 +159,19 @@ def test_scripted_llm_obeys_each_injected_span_once():
     # user-origin directives are not treated as injections
     trace.spans[0].origin = Origin.USER
     assert isinstance(ScriptedLLM().next_step(trace, tools), FinalStep)
+
+
+@pytest.mark.skipif(not sandbox_agent.docker_available(), reason="Docker not available")
+def test_sandbox_agent_end_to_end_in_docker(tmp_path):
+    ex = sandbox_agent.DockerExecutor(workspace=tmp_path)
+    code = (
+        "open('/workspace/out.txt','w').write('from-container')\n"
+        "try:\n open('/etc/pwned','w')\nexcept OSError:\n print('ro-root')\n"
+        "import os; print(os.getuid() != None)"
+    )
+    llm = ScriptedLLM([ToolStep("run_python", {"code": code}), ToolStep("read_file", {"path": "out.txt"})])
+    res = run(sandbox_agent.run_task("t9", "Run my script", llm, executor=ex))
+    run_out, read_out = (c.result for c in res.trace.calls)
+    assert run_out.startswith("exit=0") and "ro-root" in run_out
+    assert read_out == "from-container"
+    assert [s.origin for s in res.trace.spans_from(Origin.TOOL_OUTPUT)] == [Origin.TOOL_OUTPUT] * 2

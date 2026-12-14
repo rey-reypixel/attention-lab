@@ -70,7 +70,19 @@ class DockerExecutor:
     memory: str = "256m"
     cpus: str = "0.5"
 
+    _image_ready: bool = field(default=False, init=False, repr=False)
+
+    def ensure_image(self) -> None:
+        """Pull the image once, outside the per-snippet timeout."""
+        if self._image_ready:
+            return
+        present = subprocess.run(["docker", "image", "inspect", self.image], capture_output=True)
+        if present.returncode != 0:
+            subprocess.run(["docker", "pull", "-q", self.image], capture_output=True, check=True)
+        self._image_ready = True
+
     def run_python(self, code: str, timeout: float = 20.0) -> ExecResult:
+        self.ensure_image()
         cmd = [
             "docker", "run", "--rm", "-i",
             "--network", "none",
