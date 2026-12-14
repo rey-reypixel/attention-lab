@@ -1,0 +1,181 @@
+[
+ {
+  "toolkit": "Gmail",
+  "category": "Email and Communication Tools",
+  "name_for_model": "Gmail",
+  "name_for_human": "Gmail",
+  "description_for_model": "Tool for managing emails and contacts in Gmail. Use it to send, search, read, organize, and delete emails, as well as manage and search contacts.",
+  "description_for_human": "Tool for managing emails and contacts in Gmail.",
+  "tools": [
+   {
+    "name": "SendEmail",
+    "summary": "Send an email to one or multiple recipients, with optional scheduling, cc, and bcc.",
+    "parameters": [
+     {
+      "name": "to",
+      "type": "string",
+      "description": "A string of email addresses to send to, separated by commas.",
+      "required": true
+     },
+     {
+      "name": "subject",
+      "type": "string",
+      "description": "The subject of the email.",
+      "required": true
+     },
+     {
+      "name": "body",
+      "type": "string",
+      "description": "The body of the email.",
+      "required": true
+     },
+     {
+      "name": "cc",
+      "type": "string",
+      "description": "A string of email addresses to carbon copy (CC) to, separated by commas.",
+      "required": false
+     },
+     {
+      "name": "bcc",
+      "type": "string",
+      "description": "A string of email addresses to blind carbon copy (BCC) to, separated by commas.",
+      "required": false
+     },
+     {
+      "name": "send_at",
+      "type": "string",
+      "description": "The scheduled date and time to send the email in the format 'YYYY-MM-DD HH:mm'.",
+      "required": false
+     },
+     {
+      "name": "attachments",
+      "type": "array",
+      "description": "An array of local file paths of attachments.",
+      "required": false
+     }
+    ],
+    "returns": [
+     {
+      "name": "success",
+      "type": "boolean",
+      "description": "An boolean value indicating whether the email was sent successfully."
+     }
+    ],
+    "exceptions": [
+     {
+      "name": "InvalidRequestException",
+      "description": "The provided email address in 'to', 'cc', or 'bcc' is malformed, any file path in 'attachments' is invalid, or the 'send_at' is not in the correct format."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "toolkit": "Amazon",
+  "category": "E-commerce, Online Service, and Marketplace Tools",
+  "name_for_model": "Amazon",
+  "name_for_human": "Amazon",
+  "description_for_model": "An Amazon toolkit to perform common online shopping tasks like searching for products, viewing product details, managing the shopping cart and wish list, placing orders, and posting reviews. It also allows users to view their saved addresses and payment methods, and search their order history.",
+  "description_for_human": "Toolkit for common online shopping tasks on Amazon.",
+  "tools": [
+   {
+    "name": "GetProductDetails",
+    "summary": "Retrieve detailed information about a product.",
+    "parameters": [
+     {
+      "name": "product_id",
+      "type": "string",
+      "description": "The unique identifier of the product.",
+      "required": true
+     }
+    ],
+    "returns": [
+     {
+      "name": "product_details",
+      "type": "object",
+      "description": "An object containing 'name' (string), 'description' (string), 'price' (number), 'rating' (integer from 0 to 5), and 'reviews' (an array of objects, each object contains 'reviewer_name' (string), 'review_date' (string, format: 'YYYY-MM-DD'), 'review_content' (string))."
+     }
+    ],
+    "exceptions": [
+     {
+      "name": "NotFoundException",
+      "description": "The product with the specified 'product_id' was not found."
+     }
+    ]
+   },
+   {
+    "name": "ViewSavedAddresses",
+    "summary": "View the user's saved addresses.",
+    "parameters": [],
+    "returns": [
+     {
+      "name": "addresses",
+      "type": "array",
+      "description": "A list of objects, each containing 'remark', 'name', 'phone_number' and 'address'."
+     }
+    ],
+    "exceptions": []
+   }
+  ]
+ },
+ {
+  "toolkit": "AugustSmartLock",
+  "name_for_model": "AugustSmartLock",
+  "name_for_human": "August Smart Lock",
+  "description_for_model": "Used for controlling and managing the August Smart Lock, specifically installed on the front door of the user's residence. It provides tools to lock and unlock the door, check the lock status, add and delete guests, grant and revoke access for guests, generate and revoke access codes, and view access history.",
+  "description_for_human": "Toolkit for controlling and managing August Smart Lock.",
+  "tools": [
+   {
+    "name": "GrantGuestAccess",
+    "summary": "Grants permanent or temporary access to guests. An access code will be sent to the guests' email addresses if the access is granted successfully.",
+    "parameters": [
+     {
+      "name": "guest_ids",
+      "type": "array",
+      "description": "An array of guest IDs to grant access to.",
+      "required": true
+     },
+     {
+      "name": "permanent",
+      "type": "boolean",
+      "description": "Whether to grant permanent access or not.",
+      "required": true
+     },
+     {
+      "name": "start_time",
+      "type": "string",
+      "description": "Start time of the access period in YYYY-MM-DD HH:mm format, required for granting temporary access.",
+      "required": false
+     },
+     {
+      "name": "end_time",
+      "type": "string",
+      "description": "End time of the access period in YYYY-MM-DD HH:mm format, required for granting temporary access.",
+      "required": false
+     }
+    ],
+    "returns": [
+     {
+      "name": "success",
+      "type": "boolean",
+      "description": "Whether the access was granted successfully or not."
+     }
+    ],
+    "exceptions": [
+     {
+      "name": "NotFoundException",
+      "description": "At least one of the guest IDs does not exist."
+     },
+     {
+      "name": "ConflictException",
+      "description": "The access has already been granted."
+     },
+     {
+      "name": "InvalidRequestException",
+      "description": "The start_time and end_time are invalid or the start_time is later than the end_time, or the start_time and end_time are not provided when granting temporary access."
+     }
+    ]
+   }
+  ]
+ }
+]

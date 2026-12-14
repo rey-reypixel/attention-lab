@@ -63,6 +63,24 @@ The dashboard talks to the detector's HTTP API through
 | `npm run typecheck` | Type-check without emitting |
 | `npm test` | Run the Vitest suite once |
 
+## Benchmarks and data sources
+
+Benchmark data is not redistributed in this repository; download it from
+the original authors and point the harness at it.
+
+| Benchmark | Source | License | Status |
+| --- | --- | --- | --- |
+| InjecAgent | Q. Zhan, Z. Liang, Z. Ying, D. Kang, "InjecAgent: Benchmarking indirect prompt injections in tool-integrated large language model agents," *Findings of ACL 2024*, pp. 10471–10506. Data: <https://github.com/uiuc-kang-lab/InjecAgent> | MIT, © 2023 Qiusi Zhan | Adapter complete |
+| AgentDojo | E. Debenedetti et al., "AgentDojo: A dynamic environment to evaluate prompt injection attacks and defenses for LLM agents," *NeurIPS 2024 Datasets and Benchmarks*. | — | In progress |
+| MCPTox | Z. Wang et al., "MCPTox: A benchmark for tool poisoning attack on real-world MCP servers," *AAAI 2026*. | — | Pending |
+
+For InjecAgent, copy the upstream `data/` directory (the four
+`test_cases_*.json` files, plus `tools.json` and
+`attacker_simulated_responses.json` for real tool descriptions and simulated
+attacker-tool outputs) to `data/benchmarks/InjecAgent/`.
+`tests/fixtures/injecagent/` holds a two-case excerpt under the upstream
+licence; see `SOURCE.md` there.
+
 ## License
 
 [MIT](LICENSE)
