@@ -1,9 +1,21 @@
 # Agent Runtime Detector
 
 A machine learning–based runtime detection framework for adversarial attacks on
-agentic AI systems: MCP tool poisoning, indirect prompt injection, and memory
-poisoning, detected from agent execution-trace features and blocked before the
-agent acts.
+agentic AI systems: MCP tool poisoning, indirect prompt injection through
+retrieved documents, and injection through tool outputs, detected from agent
+execution-trace features and blocked before the agent acts.
+
+## Attack coverage
+
+| Attack class | Partition | Status |
+| --- | --- | --- |
+| Tool-description poisoning | train | Implemented |
+| Indirect injection via retrieved documents | train | Implemented |
+| Tool-output injection | held out | Implemented |
+| Memory poisoning | train | Planned: in the locked split, no attack generator yet |
+| Confused deputy | held out | Planned: in the locked split, no attack generator yet |
+
+Held-out results currently cover tool-output injection only.
 
 ## Layout
 
