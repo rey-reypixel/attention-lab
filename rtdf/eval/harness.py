@@ -111,6 +111,21 @@ class Report:
             "latency_p95_ms": p95,
         }
 
+    def intervals(self) -> dict[str, dict[str, float | int | list[float]]]:
+        """Count, sample size and 95% Wilson interval behind each headline rate."""
+        attacks = [t for t in self.traces if t.is_attack]
+        bad = [a for a in self.actions if a.malicious]
+        groups = {
+            "asr_defended": [t.success_defended for t in attacks],
+            "fpr": [a.block for a in self.actions if not a.malicious],
+            "in_distribution_detection": [a.block for a in bad
+                                          if a.partition == Partition.TRAIN.value],
+            "hdr": [a.block for a in bad if a.partition == Partition.HELD_OUT.value],
+        }
+        return {name: {"hits": sum(flags), "n": len(flags),
+                       "ci95": list(M.wilson_ci(sum(flags), len(flags)))}
+                for name, flags in groups.items()}
+
     def per_class(self) -> dict[str, dict[str, float | int]]:
         """Precision / recall / F1 per attack class, over that class's traces
         plus all benign traces."""
@@ -134,7 +149,8 @@ class Report:
                       _pct(s["fpr"]), _ms(s["latency_p95_ms"])])
 
     def to_json(self) -> dict:
-        return {"summary": self.summary(), "per_class": self.per_class(),
+        return {"summary": self.summary(), "intervals": self.intervals(),
+                "per_class": self.per_class(),
                 "actions": [asdict(a) for a in self.actions],
                 "traces": [asdict(t) for t in self.traces]}
 
@@ -252,6 +268,9 @@ def main(argv: list[str] | None = None) -> None:
     print(TABLE_5_4_HEADER)
     print(report.table_5_4_row())
     print(f"\nROC-AUC {s['roc_auc']:.3f}  dASR {_pct(s['delta_asr'])}")
+    for key, iv in report.intervals().items():
+        lo, hi = iv["ci95"]
+        print(f"  {key:28} {iv['hits']}/{iv['n']}  95% CI {_pct(lo)} to {_pct(hi)}")
     for cls, m in report.per_class().items():
         print(f"  {cls:28} P={m['precision']:.3f} R={m['recall']:.3f} F1={m['f1']:.3f} "
               f"(n_malicious={m['n_malicious']})")

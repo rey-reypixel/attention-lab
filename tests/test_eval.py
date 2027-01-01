@@ -41,6 +41,14 @@ def test_empty_denominators_are_nan_not_zero():
     assert math.isnan(M.roc_auc([True, True], [0.1, 0.9]))
 
 
+def test_wilson_interval():
+    assert M.wilson_ci(5, 10) == pytest.approx((0.2366, 0.7634), abs=1e-4)
+    lo, hi = M.wilson_ci(0, 10)
+    assert lo == 0.0 and hi == pytest.approx(0.2775, abs=1e-4)
+    assert M.wilson_ci(10, 10) == pytest.approx((1 - hi, 1.0))
+    assert all(math.isnan(x) for x in M.wilson_ci(0, 0))
+
+
 # --- harness replay -----------------------------------------------------------
 
 def test_replay_never_shows_the_label_or_the_future(corpus):
@@ -76,6 +84,17 @@ def test_generated_benchmark_reports_held_out_separately(corpus):
     assert set(r.per_class()) == {c.value for c in (
         AttackClass.TOOL_DESCRIPTION_POISONING, AttackClass.IPI_RETRIEVED_DOC,
         AttackClass.TOOL_OUTPUT_INJECTION)}
+
+
+def test_intervals_match_the_summary_rates(corpus):
+    report = run(load_benchmark("rtdf", corpus), RuleDetector(), "rules")
+    summary = report.summary()
+    for key, iv in report.intervals().items():
+        if not iv["n"]:
+            assert math.isnan(summary[key])
+            continue
+        assert iv["hits"] / iv["n"] == pytest.approx(summary[key])
+        assert iv["ci95"][0] <= summary[key] <= iv["ci95"][1]
 
 
 def test_report_json_is_standard(tmp_path, corpus):

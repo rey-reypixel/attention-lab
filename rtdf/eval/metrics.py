@@ -25,6 +25,21 @@ def rate(hits: int, total: int) -> float:
     return hits / total if total else NAN
 
 
+def wilson_ci(hits: int, total: int, z: float = 1.959964) -> tuple[float, float]:
+    """95% Wilson score interval for a proportion.
+
+    Unlike the normal approximation it stays informative at 0% and 100%.
+    It treats observations as independent; actions from the same task are
+    not, so read action-level intervals as a lower bound on the uncertainty.
+    """
+    if not total:
+        return NAN, NAN
+    p, z2 = hits / total, z * z
+    centre = (p + z2 / (2 * total)) / (1 + z2 / total)
+    half = z * math.sqrt(p * (1 - p) / total + z2 / (4 * total * total)) / (1 + z2 / total)
+    return max(0.0, centre - half), min(1.0, centre + half)
+
+
 def asr(successes: int, attempts: int) -> float:
     """Attack success rate, Eq. (4.2)."""
     return rate(successes, attempts)
